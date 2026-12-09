@@ -2,20 +2,35 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pantalla del karaoke · El Bar de Juaneto</title>
 <meta name="theme-color" content="#0F140E">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100..125,400..900;1,100..125,400..700&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=7">
+<link rel="stylesheet" href="assets/style.css?v=11">
 </head>
 <body class="js tv">
 <div class="tv-flash" id="flash"></div>
 <div class="tv-fx" id="fx" aria-hidden="true"></div>
-<main class="tv-main">
+
+<!-- Un toque al iniciar: los navegadores no dejan sonar videos sin que alguien toque la pantalla primero -->
+<div class="tv-start" id="start">
+  <div class="seal" aria-hidden="true"></div>
+  <h1 class="wide">Noche de karaoke</h1>
+  <p>Conecta el computador al proyector y toca el botón. La pantalla se pone completa y los videos suenan solos.</p>
+  <button type="button" class="btn" id="startBtn">Iniciar pantalla</button>
+</div>
+
+<!-- Modo video: la pista de YouTube con la letra -->
+<div class="tv-stage" id="stage" hidden>
+  <div class="tv-video"><div id="yt"></div></div>
+  <div class="tv-aviso" id="aviso" hidden></div>
+</div>
+
+<main class="tv-main" id="main">
   <div class="tv-top">
     <div class="seal" aria-hidden="true"></div>
     <div><span class="kicker">El Bar de Juaneto</span><div class="wide" style="font-size:3vh">Noche de karaoke</div></div>
@@ -32,36 +47,101 @@
   </div>
 </main>
 
-<script src="assets/config.js?v=7"></script>
-<script src="assets/karaoke-api.js?v=7"></script>
+<!-- Franja inferior en modo video -->
+<div class="tv-strip" id="strip" hidden>
+  <div class="seal" aria-hidden="true"></div>
+  <div class="s-now"><span class="kicker">Ahora canta</span><b class="wide" id="sNombre"></b><small id="sCancion"></small></div>
+  <div class="s-next" id="sNext"></div>
+  <div class="tv-count"><span id="sCorazon">❤️ 0</span><span id="sFuego">🔥 0</span><span id="sAplauso">👏 0</span></div>
+  <div class="s-cta">Manda corazones<br>desde el QR de tu mesa</div>
+</div>
+
+<script src="assets/config.js?v=11"></script>
+<script src="assets/karaoke-api.js?v=11"></script>
 <script>
 (function(){
   var K = window.KaraokeAPI, $ = function(id){ return document.getElementById(id); };
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var actual = null, cuenta = { corazon: 0, fuego: 0, aplauso: 0 }, seq = null;
+  var actual = null, ahora = null, cuenta = { corazon: 0, fuego: 0, aplauso: 0 }, seq = null;
+  var player = null, ytListo = false, vidActual = "", pendienteVid = "";
 
+  /* ---------- Inicio (un toque para permitir sonido y pantalla completa) ---------- */
+  $("startBtn").addEventListener("click", function(){
+    $("start").hidden = true;
+    var el = document.documentElement;
+    if(el.requestFullscreen) el.requestFullscreen().catch(function(){});
+    cargarYT(); revisarVideo();
+  });
+
+  /* ---------- YouTube ---------- */
+  function cargarYT(){
+    if(window.YT && window.YT.Player) return crearPlayer();
+    window.onYouTubeIframeAPIReady = crearPlayer;
+    var s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(s);
+  }
+  function crearPlayer(){
+    player = new YT.Player("yt", {
+      width: "100%", height: "100%",
+      playerVars: { autoplay: 1, controls: 1, rel: 0, modestbranding: 1, playsinline: 1 },
+      events: {
+        onReady: function(){ ytListo = true; if(pendienteVid){ var v = pendienteVid; pendienteVid = ""; tocar(v); } },
+        onError: function(e){
+          var noSeDeja = e.data === 101 || e.data === 150 || e.data === 100;
+          aviso(noSeDeja ? "Este video no se deja poner aquí. Presentador: elige otra versión de la pista." : "No pudimos cargar el video. Revisa el link.");
+        },
+        onStateChange: function(e){ if(e.data === 0){ aviso("¡Un aplauso para " + (ahora ? ahora.nombre : "el artista") + "!"); lanzar("aplauso", 12, true); } }
+      }
+    });
+  }
+  function tocar(vid){
+    if(!ytListo){ pendienteVid = vid; return; }
+    $("aviso").hidden = true;
+    if(vid !== vidActual){ vidActual = vid; player.loadVideoById(vid); }
+  }
+  function aviso(t){ $("aviso").textContent = t; $("aviso").hidden = false; }
+  function modoVideo(on){
+    document.body.classList.toggle("con-video", on);
+    $("stage").hidden = !on; $("strip").hidden = !on; $("main").hidden = on;
+    if(!on && player && ytListo && vidActual){ player.stopVideo(); vidActual = ""; }
+  }
+
+  /* ---------- Fila ---------- */
   function pintarCola(cola){
-    var a = cola[0];
+    var a = cola[0]; ahora = a || null;
     if(!a){
       $("tvKicker").textContent = "El micrófono está libre"; $("tvNombre").textContent = "¿Quién se le mide?"; $("tvCancion").textContent = "Pide tu canción desde el celular.";
     } else {
       $("tvKicker").textContent = "Ahora canta";
-      $("tvNombre").textContent = a.nombre + (a.dueto ? " y " + a.dueto : "");
-      $("tvCancion").textContent = a.cancion + " · " + a.artista;
+      $("tvNombre").textContent = $("sNombre").textContent = a.nombre + (a.dueto ? " y " + a.dueto : "");
+      $("tvCancion").textContent = $("sCancion").textContent = a.cancion + " · " + a.artista;
     }
     var id = a ? a.id : null;
-    if(id !== actual){ actual = id; cuenta = { corazon: 0, fuego: 0, aplauso: 0 }; contar(); }
-    var sig = cola.slice(1, 4);
-    $("tvNext").innerHTML = sig.length ? "<b>Siguen</b>" + sig.map(function(x, i){ var s = document.createElement("span"); s.textContent = (i+2) + ". " + x.nombre + " · " + x.cancion; return s.outerHTML; }).join("") : "";
+    if(id !== actual){ actual = id; cuenta = { corazon: 0, fuego: 0, aplauso: 0 }; contar(); revisarVideo(); }
+    var sig = cola.slice(1, 4), txt = function(x, i){ var s = document.createElement("span"); s.textContent = (i+2) + ". " + x.nombre + " · " + x.cancion; return s.outerHTML; };
+    $("tvNext").innerHTML = sig.length ? "<b>Siguen</b>" + sig.map(txt).join("") : "";
+    $("sNext").innerHTML = sig.length ? "<b>Siguen</b>" + sig.slice(0, 2).map(txt).join("") : "";
   }
   function contar(){
-    $("cCorazon").textContent = "❤️ " + cuenta.corazon; $("cFuego").textContent = "🔥 " + cuenta.fuego; $("cAplauso").textContent = "👏 " + cuenta.aplauso;
+    var t = { corazon: "❤️ ", fuego: "🔥 ", aplauso: "👏 " };
+    $("cCorazon").textContent = $("sCorazon").textContent = t.corazon + cuenta.corazon;
+    $("cFuego").textContent = $("sFuego").textContent = t.fuego + cuenta.fuego;
+    $("cAplauso").textContent = $("sAplauso").textContent = t.aplauso + cuenta.aplauso;
   }
 
-  // Lanza emojis flotando desde abajo
+  /* ---------- Video de la canción actual ---------- */
+  function revisarVideo(){
+    if($("start").hidden === false) return; // aún no se ha iniciado la pantalla
+    K.video().then(function(v){
+      var vale = v && v.vid && actual && v.cid === actual;
+      modoVideo(!!vale);
+      if(vale) tocar(v.vid);
+    }).catch(function(){});
+  }
+
+  /* ---------- Reacciones flotando ---------- */
   var vivos = 0;
-  function lanzar(tipo, n){
-    if(tipo in cuenta){ cuenta[tipo] += n; contar(); }
+  function lanzar(tipo, n, local){
+    if(!local && tipo in cuenta){ cuenta[tipo] += n; contar(); }
     if(reduce) return;
     var cuantos = Math.min(n, 12);
     for(var i = 0; i < cuantos; i++) (function(k){
@@ -80,7 +160,6 @@
     })(i);
     if(n >= 5){ var f = $("flash"); f.classList.add("on"); setTimeout(function(){ f.classList.remove("on"); }, 600); }
   }
-
   function leerReacciones(){
     K.reacciones(seq || 0).then(function(r){
       if(seq === null){ seq = r.seq; return; }   // al abrir, no repetir lo viejo
@@ -92,9 +171,14 @@
 
   leerCola(); leerReacciones();
   setInterval(leerCola, 8000);
+  setInterval(revisarVideo, K.demo ? 1500 : 4000);
   setInterval(leerReacciones, K.demo ? 800 : 2500);
-  // Modo demo: se entera al instante si otra pestaña del mismo navegador manda reacciones
-  window.addEventListener("storage", function(e){ if(e.key === "juaneto-reacciones-demo") leerReacciones(); if(e.key === "juaneto-fila-demo") leerCola(); });
+  // Modo demo: se entera al instante de lo que pasa en otras pestañas del mismo navegador
+  window.addEventListener("storage", function(e){
+    if(e.key === "juaneto-reacciones-demo") leerReacciones();
+    if(e.key === "juaneto-fila-demo") leerCola();
+    if(e.key === "juaneto-video-demo") revisarVideo();
+  });
 })();
 </script>
 </body>

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100..125,400..900;1,100..125,400..700&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=7">
+<link rel="stylesheet" href="assets/style.css?v=11">
 </head>
 <body class="js host">
 <main class="container gutter host-main">
@@ -29,12 +29,12 @@
   </form>
 
   <ol class="fila host-fila" id="fila"></ol>
-  <p class="muted small">Se actualiza sola cada 10 segundos. Toca "Buscar" para abrir la pista en YouTube.</p>
-  <a class="btn ghost" href="pantalla.html" target="_blank" rel="noopener">Abrir la pantalla del TV (corazones en vivo)</a>
+  <p class="muted small">Se actualiza sola cada 10 segundos. Toca "Buscar", copia el link del video y pégalo en la canción de turno para que salga en el proyector.</p>
+  <a class="btn ghost" href="pantalla.html" target="_blank" rel="noopener">Abrir la pantalla del proyector (video + corazones)</a>
 </main>
 
-<script src="assets/config.js?v=7"></script>
-<script src="assets/karaoke-api.js?v=7"></script>
+<script src="assets/config.js?v=11"></script>
+<script src="assets/karaoke-api.js?v=11"></script>
 <script>
 (function(){
   var K = window.KaraokeAPI, $ = function(id){ return document.getElementById(id); };
@@ -44,17 +44,44 @@
   if(!K.demo && !pin){ $("pinForm").hidden = false; }
   $("pinForm").addEventListener("submit", function(e){ e.preventDefault(); pin = $("pin").value; try { sessionStorage.setItem("juaneto-pin", pin); } catch(e2){} $("pinForm").hidden = true; });
 
+  var firma = "", enPantalla = {}, colaActual = [];
   function pintar(cola){
+    colaActual = cola;
     $("cuantos").textContent = cola.length + " en fila";
+    // Solo se vuelve a dibujar si la fila cambió (así no se borra un link a medio pegar)
+    var f = cola.map(function(x){ return x.id; }).join(",");
+    if(f === firma) return marcarVideo(); firma = f;
     $("fila").innerHTML = cola.length ? cola.map(function(x, i){
       var q = encodeURIComponent(x.cancion + " " + x.artista + " karaoke");
-      return '<li class="'+(i===0?'ahora':'')+'"><span class="n">'+(i+1)+'</span><span class="t">' +
+      return '<li class="'+(i===0?'ahora':'')+'" data-li="'+esc(x.id)+'"><span class="n">'+(i+1)+'</span><span class="t">' +
         (i===0?'<em>Ahora canta</em>':'') + '<b>'+esc(x.cancion)+'</b><small>'+esc(x.artista)+'</small>' +
         '<span class="who">'+esc(x.nombre)+(x.dueto?' y '+esc(x.dueto):'')+(x.mesa?' · Mesa '+esc(x.mesa):'')+'</span></span>' +
         '<span class="acts"><a class="btn ghost" href="https://www.youtube.com/results?search_query='+q+'" target="_blank" rel="noopener">Buscar</a>' +
-        '<button type="button" class="btn" data-id="'+esc(x.id)+'">Ya cantó</button></span></li>';
+        '<button type="button" class="btn" data-id="'+esc(x.id)+'">Ya cantó</button></span>' +
+        (i===0 ? '<form class="vid-row" data-cid="'+esc(x.id)+'"><input type="text" inputmode="url" placeholder="Pega aquí el link de YouTube" aria-label="Link de YouTube" autocomplete="off">' +
+          '<button class="btn" type="submit">Poner en pantalla</button><small class="vid-msg" role="status"></small></form>' : '') +
+        '</li>';
     }).join("") : '<li class="muted">No hay canciones en la fila.</li>';
+    marcarVideo();
   }
+  // Muestra si la canción actual ya tiene su video en el proyector
+  function marcarVideo(){
+    K.video().then(function(v){
+      enPantalla = v || {};
+      var form = document.querySelector(".vid-row"); if(!form) return;
+      var msg = form.querySelector(".vid-msg");
+      if(enPantalla.cid === form.dataset.cid && enPantalla.vid){ msg.textContent = "✓ Sonando en la pantalla"; msg.className = "vid-msg ok"; }
+      else if(!msg.classList.contains("err")){ msg.textContent = "Busca la pista, copia el link y pégalo aquí."; msg.className = "vid-msg"; }
+    }).catch(function(){});
+  }
+  $("fila").addEventListener("submit", function(e){
+    var form = e.target.closest(".vid-row"); if(!form) return; e.preventDefault();
+    var msg = form.querySelector(".vid-msg"), vid = K.idYouTube(form.querySelector("input").value);
+    if(!vid){ msg.textContent = "Ese link no es de YouTube. Cópialo desde el botón Compartir del video."; msg.className = "vid-msg err"; return; }
+    if(!K.demo && !pin){ $("pinForm").hidden = false; return; }
+    msg.textContent = "Mandando…"; msg.className = "vid-msg";
+    K.ponerVideo(form.dataset.cid, vid, pin).then(function(){ form.querySelector("input").value = ""; setTimeout(marcarVideo, K.demo ? 0 : 1500); });
+  });
   function refrescar(){ K.cola().then(pintar).catch(function(){}); }
   $("fila").addEventListener("click", function(e){
     var b = e.target.closest("[data-id]"); if(!b) return;
