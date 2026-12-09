@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100..125,400..900;1,100..125,400..700&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=11">
+<link rel="stylesheet" href="assets/style.css?v=12">
 </head>
 <body class="js host">
 <main class="container gutter host-main">
@@ -28,13 +28,31 @@
     <button class="btn" type="submit">Entrar</button>
   </form>
 
+  <details class="anotar card-form" id="anotar">
+    <summary>+ Anotar a alguien en la fila</summary>
+    <form id="anotarForm" novalidate>
+      <p class="muted small">Para quien no tiene celular a la mano, o para probar. Si pegas el link y es el primero de la fila, sale de una en el proyector.</p>
+      <div class="two">
+        <label class="f">Nombre<input type="text" name="nombre" maxlength="30" required></label>
+        <label class="f">Mesa <span class="opt-l">(opcional)</span><input type="text" name="mesa" maxlength="6"></label>
+      </div>
+      <div class="two">
+        <label class="f">Canción<input type="text" name="cancion" maxlength="60" required></label>
+        <label class="f">Artista<input type="text" name="artista" maxlength="50" required></label>
+      </div>
+      <label class="f">Link de YouTube <span class="opt-l">(opcional)</span><input type="text" name="link" inputmode="url" autocomplete="off"></label>
+      <p class="err" id="anotarErr" role="alert"></p>
+      <button class="btn" type="submit">Anotar en la fila</button>
+    </form>
+  </details>
+
   <ol class="fila host-fila" id="fila"></ol>
   <p class="muted small">Se actualiza sola cada 10 segundos. Toca "Buscar", copia el link del video y pégalo en la canción de turno para que salga en el proyector.</p>
   <a class="btn ghost" href="pantalla.html" target="_blank" rel="noopener">Abrir la pantalla del proyector (video + corazones)</a>
 </main>
 
-<script src="assets/config.js?v=11"></script>
-<script src="assets/karaoke-api.js?v=11"></script>
+<script src="assets/config.js?v=12"></script>
+<script src="assets/karaoke-api.js?v=12"></script>
 <script>
 (function(){
   var K = window.KaraokeAPI, $ = function(id){ return document.getElementById(id); };
@@ -61,7 +79,7 @@
         (i===0 ? '<form class="vid-row" data-cid="'+esc(x.id)+'"><input type="text" inputmode="url" placeholder="Pega aquí el link de YouTube" aria-label="Link de YouTube" autocomplete="off">' +
           '<button class="btn" type="submit">Poner en pantalla</button><small class="vid-msg" role="status"></small></form>' : '') +
         '</li>';
-    }).join("") : '<li class="muted">No hay canciones en la fila.</li>';
+    }).join("") : '<li class="muted vacia">No hay canciones en la fila. Cuando alguien pida desde el QR de su mesa aparece aquí, o anótalo tú con el botón de arriba.</li>';
     marcarVideo();
   }
   // Muestra si la canción actual ya tiene su video en el proyector
@@ -88,6 +106,19 @@
     if(!K.demo && !pin){ $("pinForm").hidden = false; return; }
     b.disabled = true; b.textContent = "…";
     K.hecha(b.dataset.id, pin).then(function(){ setTimeout(refrescar, K.demo ? 0 : 1200); });
+  });
+  // Anotar desde la pantalla del presentador
+  $("anotarForm").addEventListener("submit", function(e){
+    e.preventDefault(); var f = e.target, err = $("anotarErr"); err.textContent = "";
+    var v = { nombre: f.nombre.value.trim(), mesa: f.mesa.value.trim(), cancion: f.cancion.value.trim(), artista: f.artista.value.trim(), dueto: "" };
+    var link = f.link.value.trim(), vid = link ? K.idYouTube(link) : "";
+    if(v.nombre.length < 2 || v.cancion.length < 2 || v.artista.length < 2){ err.textContent = "Escribe nombre, canción y artista."; return; }
+    if(link && !vid){ err.textContent = "Ese link no es de YouTube."; return; }
+    if(vid && !K.demo && !pin){ $("pinForm").hidden = false; return; }
+    var eraPrimero = colaActual.length === 0;
+    K.pedir(v).then(function(id){
+      if(vid && eraPrimero) return K.ponerVideo(id, vid, pin);
+    }).then(function(){ f.reset(); $("anotar").open = false; setTimeout(refrescar, K.demo ? 0 : 1500); });
   });
   refrescar(); setInterval(refrescar, 10000);
 })();

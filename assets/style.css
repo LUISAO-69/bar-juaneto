@@ -504,3 +504,9 @@ h3.mini{margin:10px 0 0;font-size:.72rem;letter-spacing:.14em;text-transform:upp
 body.con-video .tv-fx{z-index:5}
 body.con-video .tv-flash{z-index:2}
 @media (max-aspect-ratio:4/3){ .s-next{display:none} }
+.anotar{padding:0 18px}
+.anotar summary{cursor:pointer;list-style:none;font-weight:800;color:var(--amber);padding:14px 0}
+.anotar summary::-webkit-details-marker{display:none}
+.anotar form{display:flex;flex-direction:column;gap:10px;padding-bottom:16px}
+.anotar .small{margin:0}
+.fila li.vacia{display:block;line-height:1.5}
