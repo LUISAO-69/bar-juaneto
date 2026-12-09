@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grupo VIP · El Bar de Juaneto</title>
+<meta name="description" content="Regístrate y entra al grupo VIP de WhatsApp de El Bar de Juaneto.">
+<meta name="theme-color" content="#0F140E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=7">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+</head>
+<body class="vip">
+<header class="hero gutter">
+  <div class="container">
+    <div class="seal" role="img" aria-label="Logo de El Bar de Juaneto"></div>
+    <span class="kicker">Club VIP</span>
+    <h1 class="brand wide">El Bar de Juaneto</h1>
+    <p>Déjanos tus datos y entra gratis a nuestro grupo VIP de WhatsApp.</p>
+  </div>
+</header>
+
+<main class="container gutter">
+  <div id="paso1" style="display:flex;flex-direction:column;gap:22px">
+    <ul class="perks">
+      <li><i>%</i><div><b>Descuentos exclusivos</b><span>Promos que solo ve el grupo VIP.</span></div></li>
+      <li><i>★</i><div><b>Sorpresa de cumpleaños</b><span>Celebra con nosotros y recibe un regalo de la casa.</span></div></li>
+      <li><i>♪</i><div><b>Primero en enterarte</b><span>Música en vivo los fines de semana, eventos y noches especiales.</span></div></li>
+    </ul>
+
+    <p class="demo" id="demo" hidden>Modo demo: los datos todavía no se guardan.</p>
+
+    <form id="form" novalidate>
+      <label class="f" for="nombre">Nombre completo
+        <input type="text" id="nombre" name="nombre" autocomplete="name" placeholder="Ej: Laura Gómez" required>
+      </label>
+      <label class="f" for="telefono">Celular (WhatsApp)
+        <input type="tel" id="telefono" name="telefono" autocomplete="tel" inputmode="numeric" placeholder="Ej: 300 123 4567" required>
+      </label>
+      <label class="f" for="cumple">Fecha de cumpleaños
+        <input type="date" id="cumple" name="cumple" autocomplete="bday" required>
+      </label>
+      <label class="check" for="acepto">
+        <input type="checkbox" id="acepto" name="acepto" required>
+        <span>Soy mayor de edad y autorizo a El Bar de Juaneto a usar mis datos para enviarme promociones y beneficios por WhatsApp (Ley 1581 de 2012). Puedo pedir que me retiren cuando quiera.</span>
+      </label>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn" type="submit" id="enviar">Quiero entrar al grupo VIP</button>
+    </form>
+  </div>
+
+  <div class="done" id="paso2" hidden>
+    <div class="seal" aria-hidden="true"></div>
+    <h2 class="wide">¡Ya eres VIP, <span id="quien"></span>!</h2>
+    <p>Gracias por registrarte. Entra al grupo de WhatsApp para recibir los descuentos y beneficios especiales.</p>
+    <a class="btn wa" id="grupo" href="#" target="_blank" rel="noopener">Entrar al grupo de WhatsApp</a>
+    <a class="btn ghost" href="index.html">Ver la carta</a>
+    <a class="btn ghost" id="igVip" href="#" target="_blank" rel="noopener">Síguenos en Instagram</a>
+  </div>
+</main>
+
+<script src="assets/config.js?v=7"></script>
+<script>
+(function(){
+  var c = window.JUANETO, f = document.getElementById("form"), err = document.getElementById("err"), btn = document.getElementById("enviar");
+  document.getElementById("grupo").href = c.grupoVip;
+  document.getElementById("igVip").href = c.instagram;
+  if(!c.sheetUrl) document.getElementById("demo").hidden = false;
+
+  var hoy = new Date(), max = new Date(hoy.getFullYear()-18, hoy.getMonth(), hoy.getDate());
+  document.getElementById("cumple").max = max.toISOString().slice(0,10);
+
+  f.addEventListener("submit", function(e){
+    e.preventDefault(); err.textContent = "";
+    var nombre = f.nombre.value.trim(), tel = f.telefono.value.replace(/\D/g,""), cumple = f.cumple.value;
+    if(tel.length === 12 && tel.indexOf("57") === 0) tel = tel.slice(2);
+    if(nombre.length < 3) return fallo("Escribe tu nombre.", f.nombre);
+    if(!/^3\d{9}$/.test(tel)) return fallo("Escribe un celular colombiano de 10 dígitos (empieza por 3).", f.telefono);
+    if(!cumple) return fallo("Elige tu fecha de cumpleaños.", f.cumple);
+    if(new Date(cumple) > max) return fallo("Debes ser mayor de 18 años para unirte.", f.cumple);
+    if(!f.acepto.checked) return fallo("Debes aceptar el uso de tus datos para entrar al grupo.", f.acepto);
+
+    btn.disabled = true; btn.textContent = "Registrando…";
+    var datos = new URLSearchParams({ nombre: nombre, telefono: tel, cumple: cumple, origen: new URLSearchParams(location.search).get("m") || "qr" });
+    var envio = c.sheetUrl
+      ? fetch(c.sheetUrl, { method: "POST", mode: "no-cors", body: datos })
+      : Promise.resolve();
+    envio.then(listo).catch(function(){
+      btn.disabled = false; btn.textContent = "Quiero entrar al grupo VIP";
+      err.textContent = "No pudimos registrarte. Revisa tu conexión e inténtalo de nuevo.";
+    });
+    function listo(){
+      document.getElementById("quien").textContent = nombre.split(" ")[0];
+      document.getElementById("paso1").hidden = true;
+      document.getElementById("paso1").style.display = "none";
+      document.getElementById("paso2").hidden = false;
+      window.scrollTo(0,0);
+    }
+  });
+  function fallo(msg, campo){ err.textContent = msg; campo.focus(); }
+})();
+</script>
+</body>
+</html>

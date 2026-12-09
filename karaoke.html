@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Karaoke · El Bar de Juaneto</title>
+<meta name="description" content="Pide tu canción para el karaoke de El Bar de Juaneto desde tu celular.">
+<meta name="theme-color" content="#0F140E">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100..125,400..900;1,100..125,400..700&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=7">
+</head>
+<body class="js kara">
+<header class="hero gutter">
+  <div class="container">
+    <div class="mic" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><rect x="22" y="6" width="20" height="32" rx="10" fill="currentColor"/><path d="M14 28a18 18 0 0 0 36 0M32 46v10M22 58h20" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+      <span class="wave"></span><span class="wave w2"></span>
+    </div>
+    <span class="kicker">El Bar de Juaneto</span>
+    <h1 class="brand wide">Karaoke</h1>
+    <p class="tagline" id="cuando"></p>
+    <p class="hoy" id="estado"></p>
+  </div>
+</header>
+<div class="zocalo" aria-hidden="true"></div>
+
+<main class="container gutter kara-main">
+  <p class="demo" id="demo" hidden>Modo demo: la fila solo se ve en este celular.</p>
+
+  <section id="pedido" class="card-form">
+    <h2 class="wide">Pide tu canción</h2>
+    <p class="sub">El presentador la recibe en su pantalla y te llama cuando sea tu turno.</p>
+    <form id="form" novalidate>
+      <label class="f" for="nombre">¿Cómo te llamamos?
+        <input type="text" id="nombre" autocomplete="given-name" maxlength="30" placeholder="Ej: Laura" required>
+      </label>
+      <div class="two">
+        <label class="f" for="cancion">Canción
+          <input type="text" id="cancion" maxlength="60" placeholder="Ej: La gota fría" required>
+        </label>
+        <label class="f" for="artista">Artista
+          <input type="text" id="artista" maxlength="50" placeholder="Ej: Carlos Vives" required>
+        </label>
+      </div>
+      <div class="two">
+        <label class="f" for="mesa">Mesa <span class="opt-l">(opcional)</span>
+          <input type="text" id="mesa" inputmode="numeric" maxlength="6" placeholder="Ej: 7">
+        </label>
+        <label class="f" for="dueto">¿Dueto? <span class="opt-l">(con quién)</span>
+          <input type="text" id="dueto" maxlength="30" placeholder="Ej: Andrés">
+        </label>
+      </div>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn" type="submit" id="enviar">Mandar a la fila 🎤</button>
+    </form>
+  </section>
+
+  <section id="enfila" class="card-form turno" hidden>
+    <span class="kicker">Tu canción está en la fila</span>
+    <h2 class="wide" id="miCancion"></h2>
+    <p id="miArtista" class="muted"></p>
+    <div class="pos"><small>Vas de</small><b id="miPos">#—</b></div>
+    <p class="muted">Ten la garganta lista y un cóctel cerca. Cuando cantes, puedes pedir otra.</p>
+    <a class="btn ghost" href="index.html#casa">Mientras tanto, mira la carta</a>
+  </section>
+
+  <section class="animo" id="animo" hidden>
+    <span class="kicker">Ahora canta</span>
+    <h2 class="wide" id="ahoraNombre"></h2>
+    <p class="muted" id="ahoraCancion"></p>
+    <p class="animo-tip">Toca para mandarle amor a la pantalla</p>
+    <div class="rx" id="rx" role="group" aria-label="Reacciones">
+      <button type="button" data-rx="corazon" aria-label="Mandar corazón">❤️</button>
+      <button type="button" data-rx="fuego" aria-label="Mandar fuego">🔥</button>
+      <button type="button" data-rx="aplauso" aria-label="Mandar aplausos">👏</button>
+      <button type="button" data-rx="mic" aria-label="Mandar micrófono">🎤</button>
+    </div>
+    <div class="burst" id="burst" aria-hidden="true"></div>
+  </section>
+
+  <section class="sec">
+    <h2 class="wide">En la fila</h2>
+    <ol class="fila" id="fila"><li class="muted">Cargando…</li></ol>
+  </section>
+
+  <section class="sec reglas">
+    <h2 class="wide">Reglas de la casa</h2>
+    <ol>
+      <li><b>Una canción por turno.</b> Los duetos cuentan como uno.</li>
+      <li><b>Cuando te llamen, al micrófono.</b> Si no apareces, pasa el siguiente y te volvemos a buscar.</li>
+      <li><b>El micrófono lo entrega el presentador.</b> La consola no se toca.</li>
+      <li><b>Escribe canción y artista.</b> "Una de despecho" no es una canción.</li>
+      <li><b>Aquí se le aplaude a todo el que se le mida.</b> Afinado o no.</li>
+    </ol>
+  </section>
+
+  <a class="ig-card" id="ig" href="#" target="_blank" rel="noopener">
+    <span class="ig-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg></span>
+    <span><b>Etiquétanos cantando</b><small id="igU"></small></span><span class="arrow">→</span>
+  </a>
+</main>
+
+<div class="zocalo" aria-hidden="true"></div>
+<footer class="gutter"><div class="container"><a href="index.html">Ver la carta de cócteles</a></div></footer>
+
+<script src="assets/config.js?v=7"></script>
+<script src="assets/karaoke-api.js?v=7"></script>
+<script>
+(function(){
+  var c = window.JUANETO, K = window.KaraokeAPI, $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ var d=document.createElement("div"); d.textContent=s==null?"":String(s); return d.innerHTML; };
+  $("cuando").textContent = c.karaoke.texto;
+  $("ig").href = c.instagram; $("igU").textContent = c.instagramUsuario;
+  if(K.demo) $("demo").hidden = false;
+
+  // ¿Está abierto el karaoke? (hora de Colombia). En modo demo siempre está abierto.
+  var p = new Intl.DateTimeFormat("en-US",{timeZone:"America/Bogota",weekday:"short",hour:"numeric",hourCycle:"h23"}).formatToParts(new Date());
+  var dias = {Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}, d = 0, h = 0;
+  p.forEach(function(x){ if(x.type==="weekday") d = dias[x.value]; if(x.type==="hour") h = +x.value; });
+  var ayer = (d + 6) % 7;
+  var abierto = K.demo || (c.karaoke.dias.indexOf(d) >= 0 && h >= c.karaoke.desde) || (c.karaoke.dias.indexOf(ayer) >= 0 && h < 3);
+  $("estado").innerHTML = abierto
+    ? '<span class="dot on"></span><b>El micrófono está abierto</b>'
+    : '<span class="dot"></span><b>Hoy no hay karaoke</b><span>Los pedidos se abren en noche de karaoke.</span>';
+  if(!abierto){ [].forEach.call($("form").elements, function(el){ el.disabled = true; }); $("enviar").textContent = "Vuelve en noche de karaoke"; }
+
+  var MIO = "juaneto-mi-cancion", mia = null;
+  try { mia = JSON.parse(localStorage.getItem(MIO) || "null"); } catch(e){}
+
+  function pintar(cola){
+    $("fila").innerHTML = cola.length
+      ? cola.slice(0, 12).map(function(x, i){ var yo = mia && x.id === mia.id;
+          return '<li'+(yo?' class="yo"':'')+'><span class="n">'+(i+1)+'</span><span class="t"><b>'+esc(x.cancion)+'</b><small>'+esc(x.artista)+' · '+esc(x.nombre)+(x.dueto?' y '+esc(x.dueto):'')+(yo?' (tú)':'')+'</small></span></li>'; }).join("")
+      : '<li class="muted">Nadie en la fila. ¡Arranca tú!</li>';
+    if(mia){
+      var i = cola.map(function(x){ return x.id; }).indexOf(mia.id);
+      if(i < 0){ mia = null; try { localStorage.removeItem(MIO); } catch(e){} }
+      else { $("miPos").textContent = "#" + (i + 1); }
+    }
+    $("pedido").hidden = !!mia; $("enfila").hidden = !mia;
+    // Quién está cantando ahora (el primero de la fila)
+    var ahora = cola[0];
+    $("animo").hidden = !ahora || !abierto;
+    if(ahora){ $("ahoraNombre").textContent = ahora.nombre + (ahora.dueto ? " y " + ahora.dueto : ""); $("ahoraCancion").textContent = ahora.cancion + " · " + ahora.artista; }
+    if(mia){ $("miCancion").textContent = mia.cancion; $("miArtista").textContent = mia.artista; }
+  }
+  function refrescar(){ K.cola().then(pintar).catch(function(){ $("fila").innerHTML = '<li class="muted">No pudimos cargar la fila. Revisa tu conexión.</li>'; }); }
+  refrescar(); setInterval(refrescar, 15000);
+
+  // Reacciones: se animan en el celular y se mandan juntas cada 1,5 s
+  var pendientes = {}, total = 0, reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  $("rx").addEventListener("click", function(e){
+    var b = e.target.closest("[data-rx]"); if(!b) return;
+    if(total >= 40) return; // límite por tanda para no saturar
+    pendientes[b.dataset.rx] = (pendientes[b.dataset.rx] || 0) + 1; total++;
+    b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+    if(navigator.vibrate) try { navigator.vibrate(12); } catch(err){}
+    if(!reduce){
+      var s = document.createElement("span"); s.textContent = K.TIPOS[b.dataset.rx];
+      s.style.left = (b.offsetLeft + b.offsetWidth/2 + (Math.random()*30 - 15)) + "px";
+      s.style.setProperty("--dx", (Math.random()*60 - 30) + "px");
+      $("burst").appendChild(s); setTimeout(function(){ s.remove(); }, 1400);
+    }
+  });
+  setInterval(function(){
+    if(!total) return;
+    var envio = pendientes; pendientes = {}; total = 0;
+    K.reaccionar(envio).catch(function(){});
+  }, 1500);
+
+  $("form").addEventListener("submit", function(e){
+    e.preventDefault(); var f = e.target, err = $("err"); err.textContent = "";
+    var v = { nombre: f.nombre.value.trim(), cancion: f.cancion.value.trim(), artista: f.artista.value.trim(), mesa: f.mesa.value.trim(), dueto: f.dueto.value.trim() };
+    if(v.nombre.length < 2){ err.textContent = "Escribe cómo te llamamos."; return f.nombre.focus(); }
+    if(v.cancion.length < 2){ err.textContent = "Escribe el nombre de la canción."; return f.cancion.focus(); }
+    if(v.artista.length < 2){ err.textContent = "Escribe el artista, así el presentador la encuentra rápido."; return f.artista.focus(); }
+    $("enviar").disabled = true; $("enviar").textContent = "Mandando…";
+    K.pedir(v).then(function(id){
+      mia = { id: id, cancion: v.cancion, artista: v.artista };
+      try { localStorage.setItem(MIO, JSON.stringify(mia)); } catch(e2){}
+      f.reset(); $("enviar").disabled = false; $("enviar").textContent = "Mandar a la fila 🎤";
+      setTimeout(refrescar, K.demo ? 0 : 1500); window.scrollTo(0, 0);
+    }).catch(function(){
+      $("enviar").disabled = false; $("enviar").textContent = "Mandar a la fila 🎤";
+      err.textContent = "No pudimos mandar tu canción. Revisa tu conexión e inténtalo otra vez.";
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pantalla del karaoke · El Bar de Juaneto</title>
+<meta name="theme-color" content="#0F140E">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100..125,400..900;1,100..125,400..700&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=7">
+</head>
+<body class="js tv">
+<div class="tv-flash" id="flash"></div>
+<div class="tv-fx" id="fx" aria-hidden="true"></div>
+<main class="tv-main">
+  <div class="tv-top">
+    <div class="seal" aria-hidden="true"></div>
+    <div><span class="kicker">El Bar de Juaneto</span><div class="wide" style="font-size:3vh">Noche de karaoke</div></div>
+  </div>
+  <section class="tv-now" aria-live="polite">
+    <span class="kicker" id="tvKicker">Ahora canta</span>
+    <h1 class="wide" id="tvNombre"></h1>
+    <p id="tvCancion"></p>
+  </section>
+  <div class="tv-foot">
+    <div class="tv-next" id="tvNext"></div>
+    <div class="tv-count" aria-label="Reacciones de esta canción"><span id="cCorazon">❤️ 0</span><span id="cFuego">🔥 0</span><span id="cAplauso">👏 0</span></div>
+    <div class="tv-cta">Pide tu canción y manda corazones: escanea el QR de tu mesa</div>
+  </div>
+</main>
+
+<script src="assets/config.js?v=7"></script>
+<script src="assets/karaoke-api.js?v=7"></script>
+<script>
+(function(){
+  var K = window.KaraokeAPI, $ = function(id){ return document.getElementById(id); };
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var actual = null, cuenta = { corazon: 0, fuego: 0, aplauso: 0 }, seq = null;
+
+  function pintarCola(cola){
+    var a = cola[0];
+    if(!a){
+      $("tvKicker").textContent = "El micrófono está libre"; $("tvNombre").textContent = "¿Quién se le mide?"; $("tvCancion").textContent = "Pide tu canción desde el celular.";
+    } else {
+      $("tvKicker").textContent = "Ahora canta";
+      $("tvNombre").textContent = a.nombre + (a.dueto ? " y " + a.dueto : "");
+      $("tvCancion").textContent = a.cancion + " · " + a.artista;
+    }
+    var id = a ? a.id : null;
+    if(id !== actual){ actual = id; cuenta = { corazon: 0, fuego: 0, aplauso: 0 }; contar(); }
+    var sig = cola.slice(1, 4);
+    $("tvNext").innerHTML = sig.length ? "<b>Siguen</b>" + sig.map(function(x, i){ var s = document.createElement("span"); s.textContent = (i+2) + ". " + x.nombre + " · " + x.cancion; return s.outerHTML; }).join("") : "";
+  }
+  function contar(){
+    $("cCorazon").textContent = "❤️ " + cuenta.corazon; $("cFuego").textContent = "🔥 " + cuenta.fuego; $("cAplauso").textContent = "👏 " + cuenta.aplauso;
+  }
+
+  // Lanza emojis flotando desde abajo
+  var vivos = 0;
+  function lanzar(tipo, n){
+    if(tipo in cuenta){ cuenta[tipo] += n; contar(); }
+    if(reduce) return;
+    var cuantos = Math.min(n, 12);
+    for(var i = 0; i < cuantos; i++) (function(k){
+      setTimeout(function(){
+        if(vivos > 80) return;
+        var s = document.createElement("span"); s.textContent = K.TIPOS[tipo] || "❤️";
+        s.style.left = (5 + Math.random()*90) + "vw";
+        s.style.setProperty("--s", (5 + Math.random()*7) + "vh");
+        s.style.setProperty("--d", (3 + Math.random()*2.5) + "s");
+        s.style.setProperty("--dx1", (Math.random()*16 - 8) + "vw");
+        s.style.setProperty("--dx2", (Math.random()*24 - 12) + "vw");
+        s.style.setProperty("--r", (Math.random()*40 - 20) + "deg");
+        $("fx").appendChild(s); vivos++;
+        setTimeout(function(){ s.remove(); vivos--; }, 6000);
+      }, k * 140);
+    })(i);
+    if(n >= 5){ var f = $("flash"); f.classList.add("on"); setTimeout(function(){ f.classList.remove("on"); }, 600); }
+  }
+
+  function leerReacciones(){
+    K.reacciones(seq || 0).then(function(r){
+      if(seq === null){ seq = r.seq; return; }   // al abrir, no repetir lo viejo
+      seq = r.seq;
+      r.eventos.forEach(function(e){ lanzar(e.t, e.n); });
+    }).catch(function(){});
+  }
+  function leerCola(){ K.cola().then(pintarCola).catch(function(){}); }
+
+  leerCola(); leerReacciones();
+  setInterval(leerCola, 8000);
+  setInterval(leerReacciones, K.demo ? 800 : 2500);
+  // Modo demo: se entera al instante si otra pestaña del mismo navegador manda reacciones
+  window.addEventListener("storage", function(e){ if(e.key === "juaneto-reacciones-demo") leerReacciones(); if(e.key === "juaneto-fila-demo") leerCola(); });
+})();
+</script>
+</body>
+</html>

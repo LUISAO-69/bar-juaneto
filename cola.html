@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Fila del karaoke · Presentador</title>
+<meta name="theme-color" content="#0F140E">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100..125,400..900;1,100..125,400..700&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=7">
+</head>
+<body class="js host">
+<main class="container gutter host-main">
+  <header class="host-head">
+    <div class="seal" aria-hidden="true"></div>
+    <div><span class="kicker">Presentador</span><h1 class="wide">Fila del karaoke</h1></div>
+    <span class="hoy"><span class="dot on"></span><b id="cuantos">0 en fila</b></span>
+  </header>
+  <p class="demo" id="demo" hidden>Modo demo: solo ve las canciones pedidas desde este mismo navegador.</p>
+
+  <form id="pinForm" class="card-form" hidden>
+    <label class="f" for="pin">PIN del presentador
+      <input type="password" id="pin" inputmode="numeric" autocomplete="off" required>
+    </label>
+    <button class="btn" type="submit">Entrar</button>
+  </form>
+
+  <ol class="fila host-fila" id="fila"></ol>
+  <p class="muted small">Se actualiza sola cada 10 segundos. Toca "Buscar" para abrir la pista en YouTube.</p>
+  <a class="btn ghost" href="pantalla.html" target="_blank" rel="noopener">Abrir la pantalla del TV (corazones en vivo)</a>
+</main>
+
+<script src="assets/config.js?v=7"></script>
+<script src="assets/karaoke-api.js?v=7"></script>
+<script>
+(function(){
+  var K = window.KaraokeAPI, $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ var d=document.createElement("div"); d.textContent=s==null?"":String(s); return d.innerHTML; };
+  var pin = ""; try { pin = sessionStorage.getItem("juaneto-pin") || ""; } catch(e){}
+  if(K.demo) $("demo").hidden = false;
+  if(!K.demo && !pin){ $("pinForm").hidden = false; }
+  $("pinForm").addEventListener("submit", function(e){ e.preventDefault(); pin = $("pin").value; try { sessionStorage.setItem("juaneto-pin", pin); } catch(e2){} $("pinForm").hidden = true; });
+
+  function pintar(cola){
+    $("cuantos").textContent = cola.length + " en fila";
+    $("fila").innerHTML = cola.length ? cola.map(function(x, i){
+      var q = encodeURIComponent(x.cancion + " " + x.artista + " karaoke");
+      return '<li class="'+(i===0?'ahora':'')+'"><span class="n">'+(i+1)+'</span><span class="t">' +
+        (i===0?'<em>Ahora canta</em>':'') + '<b>'+esc(x.cancion)+'</b><small>'+esc(x.artista)+'</small>' +
+        '<span class="who">'+esc(x.nombre)+(x.dueto?' y '+esc(x.dueto):'')+(x.mesa?' · Mesa '+esc(x.mesa):'')+'</span></span>' +
+        '<span class="acts"><a class="btn ghost" href="https://www.youtube.com/results?search_query='+q+'" target="_blank" rel="noopener">Buscar</a>' +
+        '<button type="button" class="btn" data-id="'+esc(x.id)+'">Ya cantó</button></span></li>';
+    }).join("") : '<li class="muted">No hay canciones en la fila.</li>';
+  }
+  function refrescar(){ K.cola().then(pintar).catch(function(){}); }
+  $("fila").addEventListener("click", function(e){
+    var b = e.target.closest("[data-id]"); if(!b) return;
+    if(!K.demo && !pin){ $("pinForm").hidden = false; return; }
+    b.disabled = true; b.textContent = "…";
+    K.hecha(b.dataset.id, pin).then(function(){ setTimeout(refrescar, K.demo ? 0 : 1200); });
+  });
+  refrescar(); setInterval(refrescar, 10000);
+})();
+</script>
+</body>
+</html>
