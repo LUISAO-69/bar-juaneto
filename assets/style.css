@@ -510,3 +510,8 @@ body.con-video .tv-flash{z-index:2}
 .anotar form{display:flex;flex-direction:column;gap:10px;padding-bottom:16px}
 .anotar .small{margin:0}
 .fila li.vacia{display:block;line-height:1.5}
+
+/* Botón de pantalla completa del proyector */
+.tv-fs{position:fixed;right:2vw;top:2vh;z-index:40;border:1px solid var(--sage);background:rgba(15,20,14,.85);color:var(--fg);border-radius:999px;padding:1vh 1.4vw;font:inherit;font-weight:700;font-size:clamp(.8rem,1.8vh,1.1rem);cursor:pointer;opacity:0;transition:opacity .3s;pointer-events:none}
+body.raton .tv-fs{opacity:1;pointer-events:auto}
+.tv-fs:hover{background:var(--sage);color:#141A11}

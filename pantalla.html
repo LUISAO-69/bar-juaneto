@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100..125,400..900;1,100..125,400..700&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=11">
+<link rel="stylesheet" href="assets/style.css?v=12">
 </head>
 <body class="js tv">
 <div class="tv-flash" id="flash"></div>
@@ -56,8 +56,9 @@
   <div class="s-cta">Manda corazones<br>desde el QR de tu mesa</div>
 </div>
 
-<script src="assets/config.js?v=11"></script>
-<script src="assets/karaoke-api.js?v=11"></script>
+<button type="button" class="tv-fs" id="fsBtn" aria-label="Pantalla completa">⛶ <span id="fsTxt">Pantalla completa</span></button>
+<script src="assets/config.js?v=12"></script>
+<script src="assets/karaoke-api.js?v=12"></script>
 <script>
 (function(){
   var K = window.KaraokeAPI, $ = function(id){ return document.getElementById(id); };
@@ -68,10 +69,32 @@
   /* ---------- Inicio (un toque para permitir sonido y pantalla completa) ---------- */
   $("startBtn").addEventListener("click", function(){
     $("start").hidden = true;
-    var el = document.documentElement;
-    if(el.requestFullscreen) el.requestFullscreen().catch(function(){});
+    if(!enCompleta()) completa();
     cargarYT(); revisarVideo();
   });
+
+  /* ---------- Pantalla completa de TODA la página (nunca solo el video) ---------- */
+  function enCompleta(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function completa(){
+    var el = document.documentElement;
+    if(enCompleta()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+    else { var r = el.requestFullscreen || el.webkitRequestFullscreen; if(r) { var pr = r.call(el); if(pr && pr.catch) pr.catch(function(){}); } }
+  }
+  function marcarFs(){ $("fsTxt").textContent = enCompleta() ? "Salir de pantalla completa" : "Pantalla completa"; }
+  $("fsBtn").addEventListener("click", completa);
+  document.addEventListener("keydown", function(e){ if(e.key === "f" || e.key === "F") completa(); });
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(function(ev){
+    document.addEventListener(ev, function(){
+      var fe = document.fullscreenElement || document.webkitFullscreenElement;
+      // Si algo puso SOLO el video en pantalla completa, se sale para no tapar reacciones ni nombres
+      if(fe && fe.tagName === "IFRAME"){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+      marcarFs();
+    });
+  });
+  // El botón se esconde solo cuando no se mueve el mouse
+  var quieto;
+  function mostrarFs(){ document.body.classList.add("raton"); clearTimeout(quieto); quieto = setTimeout(function(){ document.body.classList.remove("raton"); }, 3000); }
+  ["mousemove", "touchstart"].forEach(function(ev){ document.addEventListener(ev, mostrarFs, { passive: true }); });
 
   /* ---------- YouTube ---------- */
   function cargarYT(){
@@ -82,9 +105,9 @@
   function crearPlayer(){
     player = new YT.Player("yt", {
       width: "100%", height: "100%",
-      playerVars: { autoplay: 1, controls: 1, rel: 0, modestbranding: 1, playsinline: 1 },
+      playerVars: { autoplay: 1, controls: 1, fs: 0, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3 },
       events: {
-        onReady: function(){ ytListo = true; if(pendienteVid){ var v = pendienteVid; pendienteVid = ""; tocar(v); } },
+        onReady: function(){ ytListo = true; var f = player.getIframe(); f.removeAttribute("allowfullscreen"); f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture"); if(pendienteVid){ var v = pendienteVid; pendienteVid = ""; tocar(v); } },
         onError: function(e){
           var noSeDeja = e.data === 101 || e.data === 150 || e.data === 100;
           aviso(noSeDeja ? "Este video no se deja poner aquí. Presentador: elige otra versión de la pista." : "No pudimos cargar el video. Revisa el link.");
