@@ -256,7 +256,7 @@
   }).join("");
 
   /* ---------- Pestañas ---------- */
-  var tabs = $("tabs"), destinos = cocteles.map(function(s){ return [s.id, s.titulo]; }).concat([["historia","Historia"],["karaoke","Karaoke"],["noche","Una noche"],["mas","Más de la carta"],["celebra","Celebra"],["la-casa","Visítanos"]]);
+  var tabs = $("tabs"), destinos = cocteles.map(function(s){ return [s.id, s.titulo]; }).concat([["historia","Historia"],["noche","Una noche"],["mas","Más de la carta"],["celebra","Celebra"],["la-casa","Visítanos"]]);
   destinos.forEach(function(d, i){
     var b = document.createElement("button"); b.className = "tab"; b.type = "button"; b.textContent = d[1]; b.dataset.id = d[0];
     if(i===0) b.setAttribute("aria-current","true");
@@ -308,7 +308,7 @@
   $("llegar").href = c.mapa;
   $("igHero").href = c.instagram; $("igHeroU").textContent = c.instagramUsuario;
   $("igCard").href = c.instagram; $("igCardU").textContent = c.instagramUsuario;
-  $("karaTexto").textContent = c.karaoke.texto + ", con presentador en vivo y micrófono abierto para todos.";
+  if($("karaTexto")) $("karaTexto").textContent = c.karaoke.texto + ", con presentador en vivo y micrófono abierto para todos.";
   var planes = [["Cumpleaños","🎂","Hola, quiero celebrar mi cumpleaños en El Bar de Juaneto. ¿Me cuentan opciones?"],
                 ["Despedida","🥂","Hola, queremos hacer una despedida en El Bar de Juaneto. ¿Me cuentan opciones?"],
                 ["Evento de empresa","🎤","Hola, quiero cotizar un evento de empresa en El Bar de Juaneto."]];
