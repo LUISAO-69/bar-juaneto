@@ -12,6 +12,7 @@
   /* ---------- Vasos dibujados ---------- */
   var gid = 0;
   function vaso(it, grande){
+    if(it.foto) return '<span class="glass foto'+(grande?' big':'')+'"><img src="'+esc(it.foto)+'" alt="'+esc(it.nombre)+'" loading="lazy" decoding="async"></span>';
     var t = it.vaso || "alto", col = it.color || "#E39A5C", id = "v" + (gid++), shape, liquid, extra = "";
     var line = 'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
     if(t === "alto"){
@@ -255,7 +256,7 @@
   }).join("");
 
   /* ---------- Pestañas ---------- */
-  var tabs = $("tabs"), destinos = cocteles.map(function(s){ return [s.id, s.titulo]; }).concat([["historia","Historia"],["karaoke","Karaoke"],["mas","Más de la carta"],["celebra","Celebra"],["la-casa","Visítanos"]]);
+  var tabs = $("tabs"), destinos = cocteles.map(function(s){ return [s.id, s.titulo]; }).concat([["historia","Historia"],["karaoke","Karaoke"],["noche","Una noche"],["mas","Más de la carta"],["celebra","Celebra"],["la-casa","Visítanos"]]);
   destinos.forEach(function(d, i){
     var b = document.createElement("button"); b.className = "tab"; b.type = "button"; b.textContent = d[1]; b.dataset.id = d[0];
     if(i===0) b.setAttribute("aria-current","true");

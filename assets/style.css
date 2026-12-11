@@ -515,3 +515,19 @@ body.con-video .tv-flash{z-index:2}
 .tv-fs{position:fixed;right:2vw;top:2vh;z-index:40;border:1px solid var(--sage);background:rgba(15,20,14,.85);color:var(--fg);border-radius:999px;padding:1vh 1.4vw;font:inherit;font-weight:700;font-size:clamp(.8rem,1.8vh,1.1rem);cursor:pointer;opacity:0;transition:opacity .3s;pointer-events:none}
 body.raton .tv-fs{opacity:1;pointer-events:auto}
 .tv-fs:hover{background:var(--sage);color:#141A11}
+
+/* ---------- Fotos reales ---------- */
+.hero{background-image:linear-gradient(180deg,rgba(20,14,10,.78),rgba(20,14,10,.9) 70%,var(--bg2)),url(fotos/hero.webp);background-size:cover;background-position:center 40%}
+.glass.foto{display:block;width:76px;flex:0 0 76px;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:var(--bg2);box-shadow:0 0 0 1px var(--line)}
+.glass.foto img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
+.ck-btn:hover .glass.foto img{transform:scale(1.06)}
+.feature .glass.foto.big{width:118px;flex-basis:118px;border-radius:14px}
+.ficha .glass.foto.big,.quiz .glass.foto.big{flex:0 0 auto;width:min(100%,260px);height:auto;max-height:none;aspect-ratio:4/5;align-self:center;border-radius:16px;margin-bottom:8px}
+.alt .glass.foto,.ronda .glass.foto{width:48px;flex-basis:48px;border-radius:8px}
+.noche .galeria{display:grid;grid-auto-flow:column;grid-auto-columns:72%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;margin-top:14px;scrollbar-width:thin}
+.noche figure{margin:0;position:relative;scroll-snap-align:start;border-radius:16px;overflow:hidden;aspect-ratio:4/5;background:var(--bg2)}
+.noche figure img{width:100%;height:100%;object-fit:cover;display:block}
+.noche figcaption{position:absolute;left:0;right:0;bottom:0;padding:28px 12px 10px;font-size:.85rem;font-weight:700;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.noche .ig-link{display:inline-block;margin-top:10px;color:var(--amber)}
+@media (min-width:760px){.noche .galeria{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);grid-auto-columns:auto;overflow:visible}}
+.cap-media.foto img{object-fit:cover}

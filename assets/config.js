@@ -46,15 +46,15 @@ window.JUANETO = {
   historia: {
     intro: "Una casa paisa, un músico y una barra de cócteles. Así empezó todo, en abril de 2025.",
     capitulos: [
-      { titulo: "La casa", icono: "casa", foto: "",
+      { titulo: "La casa", icono: "casa", foto: "assets/fotos/fachada.webp",
         texto: "Una casa de tradición en la Zona Rosa de Marinilla. El zócalo de rombos de su fachada es el mismo que ves en esta página: lo volvimos nuestra firma." },
-      { titulo: "Juaneto", icono: "mic", foto: "",
+      { titulo: "Juaneto", icono: "mic", foto: "assets/fotos/escenario.webp",
         texto: "El de la casa es músico. Por eso aquí la música no es de fondo: se canta, se baila y el micrófono se le presta a todo el que se le mida." },
-      { titulo: "La guitarra", icono: "guitarra", foto: "",
+      { titulo: "La guitarra", icono: "guitarra", foto: "assets/fotos/guitarra.webp",
         texto: "Cuelga en la pared y le decimos el alma del lugar. Su historia se cuenta mejor en persona: pregúntale a Juaneto." },
-      { titulo: "La barra", icono: "copa", foto: "",
+      { titulo: "La barra", icono: "copa", foto: "assets/fotos/barra.webp",
         texto: "Aquí nacen los cócteles de autor: Selva Pasión, Aurora de Saúco, Guaronja. Ingredientes de acá y una regla: que cada trago tenga carácter." },
-      { titulo: "Acá, en tu casa", icono: "llave", foto: "",
+      { titulo: "Acá, en tu casa", icono: "llave", foto: "assets/fotos/casa-llena.webp",
         texto: "Tres ambientes —la barra, el salón de artistas y La Disco— y una sola idea: que llegues como visita y te vayas como de la familia." }
     ],
     apodo: {
