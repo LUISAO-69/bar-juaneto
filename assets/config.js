@@ -2,7 +2,7 @@
 window.JUANETO = {
   nombre: "El Bar de Juaneto",
   // Link de invitación del grupo VIP de WhatsApp (WhatsApp > grupo > Invitar con enlace)
-  grupoVip: "https://chat.whatsapp.com/PEGAR-AQUI-EL-LINK",
+  grupoVip: "https://bardejuaneto-vip.netlify.app/",
   // URL de la app web de Google Apps Script (ver apps-script.gs). Vacío = modo demo, no guarda nada.
   sheetUrl: "",
   instagram: "https://www.instagram.com/elbardejuaneto/",
